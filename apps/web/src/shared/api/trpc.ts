@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { AppRouter } from 'api/trpc'
 
 import { createIsomorphicFn } from '@tanstack/react-start'
-import { getCookie } from '@tanstack/react-start/server'
+import { getRequestHeader } from '@tanstack/react-start/server'
 import { createTRPCClient, httpBatchLink, TRPCClientError } from '@trpc/client'
 import { createTRPCContext, createTRPCOptionsProxy } from '@trpc/tanstack-react-query'
 
@@ -29,12 +29,7 @@ function makeTrpcClient(cookie?: string) {
 
 export const createTrpcClient = createIsomorphicFn()
   .client(() => makeTrpcClient())
-  .server(() => {
-    const sessionToken = getCookie('better-auth.session_token')
-    const cookie = sessionToken ? `better-auth.session_token=${sessionToken}` : undefined
-
-    return makeTrpcClient(cookie)
-  })
+  .server(() => makeTrpcClient(getRequestHeader('cookie')))
 
 export const createTrpcOptions = (trpcClient: ReturnType<typeof makeTrpcClient>, queryClient: QueryClient) =>
   createTRPCOptionsProxy<AppRouter>({
