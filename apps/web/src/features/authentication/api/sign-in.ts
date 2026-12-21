@@ -11,9 +11,16 @@ const signInSchema = z.object({
 export type SignInData = z.infer<typeof signInSchema>
 
 export const signIn = async (data: SignInData) => {
-  return authClient.signIn.email({
+  const result = await authClient.signIn.email({
     email: data.email,
     password: data.password,
     callbackURL: `${env.VITE_APP_URL}/dashboard`,
   })
+
+  // Better Auth returns errors instead of throwing them
+  if (result.error) {
+    throw new Error(result.error.message ?? 'Sign-in failed')
+  }
+
+  return result
 }
